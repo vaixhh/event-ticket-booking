@@ -7,10 +7,10 @@ export class AppError extends Error {
 
   constructor(message: string, statusCode = 400, code = 'BAD_REQUEST') {
     super(message);
-    this.name = 'AppError';
+    this.name = new.target.name;
     this.statusCode = statusCode;
     this.code = code;
-    Object.setPrototypeOf(this, AppError.prototype);
+    Object.setPrototypeOf(this, new.target.prototype);
   }
 }
 
