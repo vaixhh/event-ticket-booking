@@ -3,14 +3,18 @@ import express, { Express } from 'express';
 import helmet from 'helmet';
 import { env } from './config/env.js';
 import { AuthController } from './controllers/AuthController.js';
+import { BookingController } from './controllers/BookingController.js';
 import { EventController } from './controllers/EventController.js';
 import { createAuthenticateMiddleware } from './middleware/authMiddleware.js';
 import { errorHandler } from './middleware/errorHandler.js';
+import { MongooseBookingRepository } from './repositories/MongooseBookingRepository.js';
 import { MongooseEventRepository } from './repositories/MongooseEventRepository.js';
 import { MongooseUserRepository } from './repositories/MongooseUserRepository.js';
 import { createAuthRouter } from './routes/authRoutes.js';
+import { createBookingRouter } from './routes/bookingRoutes.js';
 import { createEventRouter } from './routes/eventRoutes.js';
 import { AuthService } from './services/AuthService.js';
+import { BookingService } from './services/BookingService.js';
 import { EventService } from './services/EventService.js';
 
 /**
@@ -22,12 +26,15 @@ export function createApp(): Express {
 
   const userRepository = new MongooseUserRepository();
   const eventRepository = new MongooseEventRepository();
+  const bookingRepository = new MongooseBookingRepository();
 
   const authService = new AuthService(userRepository, env.jwtSecret, env.jwtExpiresIn);
   const eventService = new EventService(eventRepository);
+  const bookingService = new BookingService(bookingRepository, eventRepository);
 
   const authController = new AuthController(authService);
   const eventController = new EventController(eventService);
+  const bookingController = new BookingController(bookingService);
   const authenticate = createAuthenticateMiddleware(authService);
 
   app.use(helmet());
@@ -44,7 +51,8 @@ export function createApp(): Express {
   });
 
   app.use('/api/auth', createAuthRouter(authController));
-  app.use('/api/events', createEventRouter(eventController, authenticate));
+  app.use('/api/events', createEventRouter(eventController, bookingController, authenticate));
+  app.use('/api/bookings', createBookingRouter(bookingController, authenticate));
 
   app.use(errorHandler);
 
