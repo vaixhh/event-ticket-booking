@@ -3,10 +3,15 @@ import express, { Express } from 'express';
 import helmet from 'helmet';
 import { env } from './config/env.js';
 import { AuthController } from './controllers/AuthController.js';
+import { EventController } from './controllers/EventController.js';
+import { createAuthenticateMiddleware } from './middleware/authMiddleware.js';
 import { errorHandler } from './middleware/errorHandler.js';
+import { MongooseEventRepository } from './repositories/MongooseEventRepository.js';
 import { MongooseUserRepository } from './repositories/MongooseUserRepository.js';
 import { createAuthRouter } from './routes/authRoutes.js';
+import { createEventRouter } from './routes/eventRoutes.js';
 import { AuthService } from './services/AuthService.js';
+import { EventService } from './services/EventService.js';
 
 /**
  * Creates and configures the Express application instance without binding a port.
@@ -16,8 +21,14 @@ export function createApp(): Express {
   const app = express();
 
   const userRepository = new MongooseUserRepository();
+  const eventRepository = new MongooseEventRepository();
+
   const authService = new AuthService(userRepository, env.jwtSecret, env.jwtExpiresIn);
+  const eventService = new EventService(eventRepository);
+
   const authController = new AuthController(authService);
+  const eventController = new EventController(eventService);
+  const authenticate = createAuthenticateMiddleware(authService);
 
   app.use(helmet());
   app.use(
@@ -33,6 +44,7 @@ export function createApp(): Express {
   });
 
   app.use('/api/auth', createAuthRouter(authController));
+  app.use('/api/events', createEventRouter(eventController, authenticate));
 
   app.use(errorHandler);
 
