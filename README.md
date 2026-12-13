@@ -115,12 +115,20 @@ See [test-report/test-report.md](./test-report/test-report.md) for the test suit
 
 ## Screenshots
 
-> Add screenshots of the running application inside `screenshots/` (Dashboard, Search/Filters, Booking Modal, My Bookings, Admin Console) and reference them below before final submission.
+### Upcoming Events & Search Dashboard
+![Upcoming Events Dashboard](./screenshots/events_user.JPG)
 
-- `screenshots/dashboard.png` *(add after starting local/live app)*
-- `screenshots/booking-modal.png` *(add after starting local/live app)*
-- `screenshots/my-bookings.png` *(add after starting local/live app)*
-- `screenshots/admin-console.png` *(add after starting local/live app)*
+### My Bookings & Cancellation
+![My Bookings](./screenshots/myBooking_user.JPG)
+
+### Admin Console
+![Admin Panel](./screenshots/admin_panel.JPG)
+
+### Admin Events Management
+![Admin Events](./screenshots/admin_events.JPG)
+
+### Admin Add Event Modal
+![Admin Add Event](./screenshots/admin_addEvent.JPG)
 
 ---
 
