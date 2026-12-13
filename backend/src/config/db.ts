@@ -12,7 +12,9 @@ export async function connectDatabase(uri: string): Promise<void> {
     return;
   }
 
-  await mongoose.connect(uri);
+  await mongoose.connect(uri, {
+    serverSelectionTimeoutMS: 10000,
+  });
 }
 
 /**
